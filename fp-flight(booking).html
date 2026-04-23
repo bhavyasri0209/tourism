@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Flight Booking</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to right, green, yellow);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .booking-container {
+            background: skyblue;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            width: 350px;
+            text-align: center;
+        }
+        .booking-container h2 {
+            color: black;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #555;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid blue;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: red;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .submit-btn:hover {
+            background-color: green;
+        }
+        .qr-code {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        #pay-now {
+            display: none;
+            margin-top: 10px;
+            background-color: blue;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+        }
+        #booking-complete {
+            display: none;
+            margin-top: 15px;
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+    <script>
+        function bookFlight(event) {
+            event.preventDefault(); // Prevent form submission
+            generateQRCode(); // Generate QR code for payment
+        }
+
+        function generateQRCode() {
+            const passengers = parseInt(document.getElementById("passengers").value);
+            const flightClass = document.getElementById("class").value;
+
+            // Define pricing per class
+            let baseFare;
+            if (flightClass === "economy") {
+                baseFare = 5000;
+            } else if (flightClass === "business") {
+                baseFare = 7000;
+            } else if (flightClass === "first") {
+                baseFare = 1000;
+            }
+
+            // Calculate total amount
+            const amount = baseFare * passengers;
+
+            if (isNaN(amount) || amount <= 0) {
+                alert("Please enter a valid number of passengers.");
+                return;
+            }
+
+            const qrCodeContainer = document.getElementById('qrcode');
+            qrCodeContainer.innerHTML = ''; // Clear previous QR code
+
+            new QRCode(qrCodeContainer, {
+                text: `upi://pay?pa=7702496143@ybl&pn=YourName&am=${amount}&cu=INR`,
+                width: 200,
+                height: 200
+            });
+
+            alert(`QR code generated for ₹${amount}! Scan to pay.`);
+
+            // Show the "Pay Now" button after generating the QR code
+            document.getElementById('pay-now').style.display = 'block';
+        }
+
+        function completeBooking() {
+            document.getElementById('booking-complete').style.display = 'block';
+        }
+    </script>
+</head>
+<body>
+    <div class="booking-container">
+        <h2>Book Your Flight</h2>
+        <form onsubmit="bookFlight(event)">
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="mobile">Mobile No</label>
+                <input type="text" id="mobile" name="mobile" required>
+            </div>
+            <div class="form-group">
+                <label for="departure">Departure Airport</label>
+                <input type="text" id="departure" name="departure" required>
+            </div>
+            <div class="form-group">
+                <label for="destination">Destination Airport</label>
+                <input type="text" id="destination" name="destination" required>
+            </div>
+            <div class="form-group">
+                <label for="date">Travel Date</label>
+                <input type="date" id="date" name="date" required>
+            </div>
+            <div class="form-group">
+                <label for="class">Class</label>
+                <select id="class" name="class">
+                    <option value="economy">Economy - ₹5000 per passenger</option>
+                    <option value="business">Business - ₹7000 per passenger</option>
+                    <option value="first">First Class - ₹10000 per passenger</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="passengers">Number of Passengers</label>
+                <input type="number" id="passengers" name="passengers" min="1" required>
+            </div>
+            <button type="submit" class="submit-btn">book now</button>
+        </form>
+
+        <!-- QR Code container -->
+        <div id="qrcode" class="qr-code"></div>
+
+        <!-- Pay Now button -->
+        <button id="pay-now" onclick="completeBooking()">complete booking</button>
+
+        <!-- Booking Complete Message -->
+        <div id="booking-complete">Your booking is completed!</div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Train Booking</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: gray; 
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .booking-container {
+            background: paleturquoise;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            width: 600px;
+        }
+        .booking-container h2 {
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 10px;
+            background-color: blueviolet;
+            color: black;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .submit-btn:hover {
+            background-color: yellow;
+        }
+        .qr-code {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        #pay-now {
+            display: none;
+            margin-top: 10px;
+            background-color: blue;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+        }
+        #booking-complete {
+            display: none;
+            margin-top: 15px;
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+    <script>
+        function bookTrain(event) {
+            event.preventDefault(); 
+            generateQRCode(); 
+        }
+
+        function generateQRCode() {
+            const passengers = parseInt(document.getElementById("passengers").value);
+            const trainClass = document.getElementById("class").value;
+
+           
+            let baseFare;
+            if (trainClass === "economy") {
+                baseFare = 50;
+            } else if (trainClass === "business") {
+                baseFare = 100;
+            } else if (trainClass === "first") {
+                baseFare = 200;
+            }
+
+         
+            const amount = baseFare * passengers;
+
+            if (isNaN(amount) || amount <= 0) {
+                alert("Please enter a valid number of passengers.");
+                return;
+            }
+
+            const qrCodeContainer = document.getElementById('qrcode');
+            qrCodeContainer.innerHTML = ''; 
+            new QRCode(qrCodeContainer, {
+                text: `upi://pay?pa=7702496143@ybl&pn=YourName&am=${amount}&cu=INR`,
+                width: 200,
+                height: 200
+            });
+
+            alert(`QR code generated for ₹${amount}! Scan to pay.`);
+
+            
+            document.getElementById('pay-now').style.display = 'block';
+        }
+
+        function completeBooking() {
+            document.getElementById('booking-complete').style.display = 'block';
+        }
+    </script>
+</head>
+<body>
+    <div class="booking-container">
+        <h2>Train Booking</h2>
+        <form onsubmit="bookTrain(event)">
+            <div class="form-group">
+                <label for="departure">Departure Station</label>
+                <input type="text" id="departure" name="departure" required>
+            </div>
+            <div class="form-group">
+                <label for="destination">Destination Station</label>
+                <input type="text" id="destination" name="destination" required>
+            </div>
+            <div class="form-group">
+                <label for="date">Travel Date</label>
+                <input type="date" id="date" name="date" required>
+            </div>
+            <div class="form-group">
+                <label for="class">Class</label>
+                <select id="class" name="class">
+                    <option value="economy">genrral - ₹50 per passenger</option>
+                    <option value="business"> sleeper- ₹100 per passenger</option>
+                    <option value="first">ac sleeper - ₹200 per passenger</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="passengers">Number of Passengers</label>
+                <input type="number" id="passengers" name="passengers" min="1" required>
+            </div>
+            <button type="submit" class="submit-btn">book now</button>
+        </form>
+
+       
+        <div id="qrcode" class="qr-code"></div>
+
+        
+        <button id="pay-now" onclick="completeBooking()">complete booking</button>
+
+        
+        <div id="booking-complete"> your booking is successfull</div>
+    </div>
+</body>
+</html>

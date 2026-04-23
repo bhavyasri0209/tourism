@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Booking</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to right, #141E30, #243B55);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .container h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            outline: none;
+        }
+
+        input::placeholder {
+            color: #ddd;
+        }
+
+        input[type="submit"] {
+            margin-top: 20px;
+            background: #FF6B6B;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.3s;
+        }
+
+        input[type="submit"]:hover {
+            background: #E63946;
+        }
+
+        .qr-code {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .qr-code img {
+            width: 200px;
+            height: 200px;
+            padding-left: 100px;
+            padding-right: 100px;    
+        }
+
+        .booking-complete {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 18px;
+            color: green;
+        }
+
+        .pay-now {
+            display: none;
+            background-color: #FF6B6B;
+            color: #fff;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+            margin-top: 15px;
+        }
+
+        .pay-now:hover {
+            background-color: #E63946;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        function bookCar(event) {
+            event.preventDefault(); // Prevent form submission
+            generateQRCode(); // Generate QR code for payment
+        }
+
+        function generateQRCode() {
+            const amount = 2000; // Replace with the actual amount
+            const qrCodeContainer = document.getElementById('qrcode');
+            qrCodeContainer.innerHTML = ''; // Clear any existing QR code
+
+            new QRCode(qrCodeContainer, {
+                text: `upi://pay?pa=7702496143@ybl&pn=Your Name&am=${amount}&cu=INR`,
+                width: 200,
+                height: 200
+            });
+
+            alert('QR code generated! Scan to pay.');
+
+            // Enable the "Pay Now" button after QR code is generated
+            document.getElementById('pay-now').style.display = 'block';
+        }
+
+        function completeBooking() {
+            document.getElementById('booking-complete').style.display = 'block';
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h2>Book Your Car Now!</h2>
+        <form onsubmit="bookCar(event)">
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" placeholder="Enter your name" required>
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" placeholder="Enter your email" required>
+
+            <label for="phone">Phone:</label>
+            <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+
+            <label for="name">pick up location:</label>
+            <input type="text" id="name" name="name" placeholder="Enter location" required>
+
+            <label for="name">destination :</label>
+            <input type="text" id="name" name="name" placeholder="Enter destination" required>
+
+            <label for="pickup-date">Pickup Date:</label>
+            <input type="date" id="pickup-date" name="pickup-date" required>
+
+            <label for="dropoff-date">Dropoff Date:</label>
+            <input type="date" id="dropoff-date" name="dropoff-date" required>
+
+            <label for="car-type">Car Type:</label>
+            <select id="car-type" name="car-type" required>
+                <option value="economy">Economy</option>
+                <option value="compact">Compact</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="standard">Standard</option>
+                <option value="full-size">Full-size</option>
+                <option value="luxury">Luxury</option>
+                <option value="SUV">SUV</option>
+                <option value="van">Van</option>
+            </select>
+
+            <input type="submit" value="Book Now">
+        </form>
+        <div id="qrcode" class="qr-code"></div>
+        <button id="pay-now" class="pay-now" onclick="completeBooking()"> complete</button>
+        <div id="booking-complete" class="booking-complete">Your booking is completed!</div>
+    </div>
+</body>
+</html>
